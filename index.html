@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Prediction</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h2 class="mt-5">Vehicle Price Prediction</h2>
+        <form method="POST" action="/predict">
+            <div class="row">
+                <!-- Make Dropdown -->
+                <div class="col-md-3">
+                    <label for="make">Make</label>
+                    <select class="form-select" id="make" name="make">
+                        {% for make in makes %}
+                            <option value="{{ make }}">{{ make }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Model Dropdown -->
+                <div class="col-md-3">
+                    <label for="model">Model</label>
+                    <select class="form-select" id="model" name="model">
+                        <option value="Select Model">Select Model</option>
+                    </select>
+                </div>
+
+                <!-- Year Dropdown -->
+                <div class="col-md-3">
+                    <label for="year">Year</label>
+                    <select class="form-select" id="year" name="year">
+                        <option value="Select Year">Select Year</option>
+                    </select>
+                </div>
+
+                <!-- Variant Dropdown -->
+                <div class="col-md-3">
+                    <label for="variant">Variant</label>
+                    <select class="form-select" id="variant" name="variant">
+                        <option value="Select Variant">Select Variant</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <!-- Fuel Type Dropdown -->
+                <div class="col-md-3">
+                    <label for="fuel">Fuel Type</label>
+                    <select class="form-select" id="fuel" name="fuel">
+                        <option value="Select Fuel Type">Select Fuel Type</option>
+                    </select>
+                </div>
+
+                <!-- Meter Reading -->
+                <div class="col-md-3">
+                    <label for="meter_reading">Meter Reading</label>
+                    <input type="number" class="form-control" id="meter_reading" name="meter_reading" required>
+                </div>
+
+                <!-- State Dropdown -->
+                <div class="col-md-3">
+                    <label for="state">State</label>
+                    <select class="form-select" id="state" name="state">
+                        <option value="Select State">Select State</option>
+                    </select>
+                </div>
+
+                <!-- Segmentation Dropdown -->
+                <div class="col-md-3">
+                    <label for="segment">Customer Segmentation</label>
+                    <select class="form-select" id="segment" name="segment">
+                        <option value="Select Segmentation">Select Segmentation</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Predict Price</button>
+            </div>
+        </form>
+
+        <!-- Prediction Result -->
+        {% if result %}
+        <div class="mt-5">
+            <h3>{{ result }}</h3>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            // Fetch Models based on selected Make
+            $('#make').change(function() {
+                var make = $(this).val();
+                $.post('/get_models', {make: make}, function(data) {
+                    var modelDropdown = $('#model');
+                    modelDropdown.empty().append('<option value="Select Model">Select Model</option>');
+                    data.models.forEach(function(model) {
+                        modelDropdown.append('<option value="' + model + '">' + model + '</option>');
+                    });
+                });
+            });
+
+            // Fetch Years based on selected Model
+            $('#model').change(function() {
+                var model = $(this).val();
+                $.post('/get_years', {model: model}, function(data) {
+                    var yearDropdown = $('#year');
+                    yearDropdown.empty().append('<option value="Select Year">Select Year</option>');
+                    data.years.forEach(function(year) {
+                        yearDropdown.append('<option value="' + year + '">' + year + '</option>');
+                    });
+                });
+            });
+
+            // Fetch Variants based on selected Model
+            $('#model').change(function() {
+                var model = $(this).val();
+                $.post('/get_variants', {model: model}, function(data) {
+                    var variantDropdown = $('#variant');
+                    variantDropdown.empty().append('<option value="Select Variant">Select Variant</option>');
+                    data.variants.forEach(function(variant) {
+                        variantDropdown.append('<option value="' + variant + '">' + variant + '</option>');
+                    });
+                });
+            });
+
+            // Fetch Fuel Types based on selected Variant
+            $('#variant').change(function() {
+                var variant = $(this).val();
+                $.post('/get_fuel_types', {variant: variant}, function(data) {
+                    var fuelDropdown = $('#fuel');
+                    fuelDropdown.empty().append('<option value="Select Fuel Type">Select Fuel Type</option>');
+                    data.fuels.forEach(function(fuel) {
+                        fuelDropdown.append('<option value="' + fuel + '">' + fuel + '</option>');
+                    });
+                });
+            });
+
+            // Fetch States
+            $.post('/get_states', function(data) {
+                var stateDropdown = $('#state');
+                stateDropdown.empty().append('<option value="Select State">Select State</option>');
+                data.states.forEach(function(state) {
+                    stateDropdown.append('<option value="' + state + '">' + state + '</option>');
+                });
+            });
+
+            // Fetch Segmentation
+            $.post('/get_segmentation', function(data) {
+                var segmentDropdown = $('#segment');
+                segmentDropdown.empty().append('<option value="Select Segmentation">Select Segmentation</option>');
+                data.segments.forEach(function(segment) {
+                    segmentDropdown.append('<option value="' + segment + '">' + segment + '</option>');
+                });
+            });
+        });
+    </script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.min.js"></script>
+</body>
+</html>
